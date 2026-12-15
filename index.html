@@ -3,9 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#08090B">
+<meta name="theme-color" content="#040404">
 <meta name="color-scheme" content="dark">
-<title>M15FX · Banca Pro</title>
+<title>Banca Pro · M15FX</title>
+<meta name="description" content="Gestão de banca, metas diárias, jornada e entradas de gale.">
+<!-- aplicativo instalável: ícone na tela inicial, abre em tela cheia -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="application-name" content="Banca Pro">
+<meta name="apple-mobile-web-app-title" content="Banca Pro">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -1490,6 +1501,149 @@ body{background:radial-gradient(130% 55% at 50% -8%, rgba(255,255,255,.045), tra
 }
 @media (prefers-reduced-motion:reduce){ .bank-update .box.chamar{animation:none} }
 
+/* =====================================================================
+   5.6 · painéis em tela inteira, rolagem da página e visual mais leve
+   ===================================================================== */
+/* painel = tela nova: a tela inicial some, o painel ocupa a página e rola com ela */
+html.folha-aberta{overflow:visible}
+html.folha-aberta .shell{display:none}
+.folha{position:relative; inset:auto; z-index:auto; min-height:100vh; min-height:100dvh}
+.folha.open{animation:telaEntra .16s ease-out}
+@keyframes telaEntra{from{opacity:0} to{opacity:1}}
+.folha-fundo,.folha-alca{display:none}
+.folha-painel{position:static; left:auto; bottom:auto; width:auto; height:auto; display:block; overflow:visible; transform:none !important;
+  border:0; border-radius:0; box-shadow:none; transition:none;
+  background:radial-gradient(130% 420px at 50% 0%, rgba(255,255,255,.04), transparent 70%), #040404}
+.folha-head{position:sticky; top:0; z-index:80; padding:12px 24px; background:rgba(4,4,4,.97); border-bottom:1px solid rgba(255,255,255,.07)}
+.folha-body{overflow:visible; max-width:1280px; margin:0 auto; padding:22px 24px 40px}
+@media (max-width:759px){
+  .folha-painel{left:auto; width:auto; height:auto; transform:none}
+  .folha-head{padding:10px 14px}
+  .folha-body{padding:16px 14px 30px}
+}
+@media (prefers-reduced-motion:reduce){ .folha.open{animation:none} }
+
+/* tabela do Dia a dia sem caixa de rolagem: o cabeçalho fica preso abaixo do título */
+.table-wrap{max-height:none !important; overflow:clip; overscroll-behavior:auto}
+table.dias thead th{top:var(--fh, 64px)}
+
+/* lixeira na Minha jornada */
+.jc-row{grid-template-columns:46px minmax(0,.85fr) minmax(0,1.3fr) minmax(0,1.2fr) 40px 30px}
+.jc-del{width:28px; height:28px; display:grid; place-items:center; padding:0; border-radius:50%; cursor:pointer; color:var(--faint); border:1px solid transparent; background:none; transition:color .15s ease, border-color .15s ease, background .15s ease}
+.jc-del svg{width:14px; height:14px}
+@media (hover:hover){ .jc-del:hover{color:var(--coral); border-color:rgba(255,107,107,.4); background:var(--coral-wash)} }
+.log-mais{grid-column:1 / -1; justify-self:center; margin-top:4px}
+@media (max-width:759px){
+  .jc-row{grid-template-columns:32px minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1.15fr) 26px 26px; gap:3px; padding-left:6px; padding-right:6px}
+  .jc-del{width:26px; height:26px}
+}
+
+/* sombras mais leves: o mesmo brilho de fundo, bem menos trabalho para pintar */
+.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(0,0,0,.5), 0 14px 30px -18px rgba(0,0,0,.9)}
+.bank{box-shadow:inset 0 1px 0 rgba(255,236,190,.14), 0 0 0 1px rgba(0,0,0,.55), 0 20px 44px -26px rgba(214,177,96,.45)}
+.acoes{box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(0,0,0,.5)}
+.ac-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.ent-btn.x,.ent-btn.ok{box-shadow:none}
+.ent-card[data-status="win"],.ent-card[data-status="loss"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.lrow.agora{box-shadow:0 0 0 3px rgba(76,154,255,.12)}
+/* altura fixa do topo dos painéis: o cabeçalho da tabela gruda logo abaixo, sem medir nada */
+:root{--fh:72px}
+.folha-head{box-sizing:border-box; height:var(--fh); padding-top:0; padding-bottom:0; align-content:center}
+@media (max-width:759px){ :root{--fh:62px} }
+/* o que está fora da tela não é desenhado até chegar perto */
+#page-reg .card:has(#regLog), #page-entradas .card:has(#entTable){content-visibility:auto; contain-intrinsic-size:auto 600px}
+/* a tela inicial fica guardada pronta enquanto um painel está aberto: some sem ocupar espaço e volta na hora */
+html.folha-aberta .shell{display:block; content-visibility:hidden; contain-intrinsic-size:0 0; height:0; min-height:0; padding:0; margin:0; overflow:hidden}
+.folha-head{background:#040404}
+
+/* =====================================================================
+   ACABAMENTO FINAL · requinte, dourado metálico e tudo no lugar
+   ===================================================================== */
+:root{
+  --ouro-1:#F6E7C2; --ouro-2:#E3C27A; --ouro-3:#C9A24E; --ouro-4:#8E6B2B;
+  --ouro-metal:linear-gradient(180deg,#F7E6B8 0%,#E2BF72 42%,#C79A45 72%,#A57A32 100%);
+}
+/* botões dourados com brilho de metal */
+.btn-primary{color:#1A1206; background:var(--ouro-metal); border:1px solid rgba(255,236,190,.35);
+  box-shadow:inset 0 1px 0 rgba(255,250,235,.55), inset 0 -1px 0 rgba(120,80,20,.35), 0 10px 22px -12px rgba(214,177,96,.75); text-shadow:0 1px 0 rgba(255,240,210,.35)}
+.btn-primary:hover{filter:brightness(1.06) saturate(1.05)}
+.btn-ghost{border-color:rgba(214,177,96,.22); background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015))}
+@media (hover:hover){ .btn-ghost:hover{border-color:rgba(214,177,96,.5); background:rgba(214,177,96,.06)} }
+.seg .thumb{background:var(--ouro-metal); box-shadow:inset 0 1px 0 rgba(255,250,235,.5), 0 6px 16px -8px rgba(214,177,96,.8)}
+
+/* topo dos painéis: ícone da seção, título em dourado metálico */
+.folha-head .page-ico{display:grid; grid-column:1; grid-row:1; width:42px; height:42px; margin:0; border-radius:14px; color:var(--ouro-2);
+  background:radial-gradient(80% 80% at 50% 0%, rgba(214,177,96,.22), rgba(214,177,96,.04)); border:1px solid rgba(214,177,96,.32)}
+.folha-head .page-ico svg{width:20px; height:20px}
+.folha-tit h1{background:linear-gradient(180deg,#FBF0D2 0%,#E8C985 55%,#C9A24E 100%); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:-.01em}
+.folha-head{border-bottom:1px solid transparent; background:linear-gradient(#040404,#040404) padding-box, linear-gradient(90deg,transparent,rgba(214,177,96,.35),transparent) border-box}
+
+/* títulos dos cartões nos painéis: centralizados, dourados, com filetes */
+.folha .card-title{display:inline-flex; align-items:center; justify-content:center; gap:12px; color:var(--ouro-1); font-weight:800}
+.folha .card-title::before,.folha .card-title::after{content:''; flex:none; width:26px; height:1px; background:linear-gradient(90deg, transparent, rgba(214,177,96,.75))}
+.folha .card-title::after{transform:scaleX(-1)}
+.folha .card-sub{color:var(--muted)}
+.hello-nome{background:linear-gradient(180deg,#FBF0D2,#D9B464); -webkit-background-clip:text; background-clip:text; color:transparent}
+
+/* cartões lado a lado com a mesma altura */
+#page-sim .grid,#page-entradas .grid{align-items:stretch}
+.meta-banner{gap:6px; padding:20px 24px 18px}
+.pay-hist{margin-top:8px}
+.ph-nota{margin-top:4px}
+
+/* campos de data: compactos, elegantes, nada cortado */
+.date-btn{display:flex; align-items:center; justify-content:center; gap:11px; height:54px; padding:0 14px; text-align:left}
+.date-btn .db-day{display:none}
+.date-btn .db-ico{position:static; order:-1; flex:none; width:32px; height:32px; margin:0; padding:7px; box-sizing:border-box; border-radius:10px;
+  color:var(--ouro-2); background:rgba(214,177,96,.1); border:1px solid rgba(214,177,96,.28)}
+.date-btn.end .db-ico{color:#6FE6AE; background:rgba(31,209,127,.1); border-color:rgba(31,209,127,.3)}
+.date-btn .db-txt{min-width:0}
+.date-btn .db-my{font-size:14px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums}
+.date-btn .db-wd{font-size:11.5px; font-weight:600; color:var(--muted); white-space:nowrap}
+@media (max-width:759px){
+  .date-btn{gap:9px; padding:0 10px; height:52px}
+  .date-btn .db-ico{display:block; width:28px; height:28px; padding:6px}
+  .date-btn .db-my{font-size:13px}
+}
+@media (max-width:360px){ .date-btn .db-ico{display:none} }
+
+/* calendário em preto piano com dourado */
+.cal-pop{background:radial-gradient(120% 45% at 50% 0%, rgba(214,177,96,.14), transparent 70%), linear-gradient(180deg,#121212,#080808); border-color:rgba(214,177,96,.22)}
+.cal-day.wkend{color:#D9BF86}
+.cal-week span:first-child,.cal-week span:last-child{color:#C9A24E}
+.cal-day.sel{background:var(--ouro-metal); color:#1A1206}
+.cal-day.in-range{background:rgba(214,177,96,.075)}
+.ent-tit{color:var(--gold-hi)}
+
+/* ===================== APLICATIVO INSTALÁVEL ===================== */
+.instalar{display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 14px; border-radius:99px; cursor:pointer; white-space:nowrap;
+  font:inherit; font-size:12.5px; font-weight:800; color:#1A1206; background:var(--ouro-metal); border:1px solid rgba(255,236,190,.35);
+  box-shadow:inset 0 1px 0 rgba(255,250,235,.5), 0 8px 18px -10px rgba(214,177,96,.8)}
+.instalar[hidden]{display:none}
+.instalar svg{width:16px; height:16px}
+@media (max-width:759px){ .instalar{width:38px; padding:0; justify-content:center} .instalar span{display:none} }
+.instalar-modal{display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:6px 4px 4px}
+.ip-icone{width:84px; height:84px; border-radius:22px; box-shadow:0 18px 40px -16px rgba(214,177,96,.6)}
+.instalar-modal h3{margin:6px 0 0; font-size:20px; font-weight:800; background:linear-gradient(180deg,#FBF0D2,#D9B464); -webkit-background-clip:text; background-clip:text; color:transparent}
+.ip-sub{margin:0; max-width:36ch; font-size:13.5px; line-height:1.5; color:var(--muted)}
+.ip-passos{list-style:none; margin:8px 0 0; padding:0; width:100%; display:flex; flex-direction:column; gap:8px; text-align:left}
+.ip-passos li{display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:14px; background:rgba(255,255,255,.035); border:1px solid var(--line); font-size:13.5px; line-height:1.45; color:#DAD7D0}
+.ip-passos b{color:var(--text)}
+.ip-n{flex:none; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; font-size:12px; font-weight:800; color:#1A1206; background:var(--ouro-metal)}
+.ip-i{width:16px; height:16px; vertical-align:-3px; color:var(--blue-hi)}
+.ip-nota{margin:4px 0 6px; font-size:12px; line-height:1.5; color:var(--faint)}
+.instalar-modal .btn{width:100%}
+
+/* aberto como aplicativo: respeita a área do relógio e do entalhe do celular */
+html.modo-app .topbar{padding-top:calc(10px + env(safe-area-inset-top))}
+html.modo-app .folha-head{height:calc(var(--fh) + env(safe-area-inset-top)); padding-top:env(safe-area-inset-top)}
+html.modo-app table.dias thead th{top:calc(var(--fh) + env(safe-area-inset-top))}
+html.modo-app .main,html.modo-app .folha-body{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+html.modo-app .toast{bottom:calc(28px + env(safe-area-inset-bottom))}
+html.modo-app .gate{padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom)}
+html.modo-app,html.modo-app body{overscroll-behavior-y:none}
+html.modo-app .instalar{display:none}
+
 </style>
 </head>
 <body>
@@ -1524,6 +1678,7 @@ body{background:radial-gradient(130% 55% at 50% -8%, rgba(255,255,255,.045), tra
       <div><div class="brand-name">Banca Pro</div><div class="brand-sub">M15FX</div></div>
     </div>
     <div class="top-right">
+      <button type="button" class="instalar" id="btnInstalar" hidden aria-label="Instalar o aplicativo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 7v7M9 11.5l3 3 3-3"/></svg><span>Instalar app</span></button>
       <div class="chip clock"><span class="live"></span><span id="clockChip">00:00</span><span class="sep">·</span><span id="todayChip"></span></div>
       <button class="acct" id="accBtn" aria-label="Conta e sincronização">
         <span class="avatar off" id="syncAvatar">?</span>
@@ -1630,7 +1785,7 @@ body{background:radial-gradient(130% 55% at 50% -8%, rgba(255,255,255,.045), tra
               <div class="jc-ends"><span id="jcIni"></span><b id="jcPct"></b><span id="jcFim"></span></div>
             </div>
             <div class="jc-sheet">
-              <div class="jc-row jc-th" aria-hidden="true"><span>Dia</span><span>Data</span><span>Banca</span><span>Resultado</span><span>Meta</span></div>
+              <div class="jc-row jc-th" aria-hidden="true"><span>Dia</span><span>Data</span><span>Banca</span><span>Resultado</span><span>Meta</span><span></span></div>
               <div class="jc-body" id="jcLista" role="list" aria-label="Registros dia a dia"></div>
             </div>
             <div class="jc-foot"><button type="button" class="link" data-page="reg">Abrir dia a dia <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
@@ -2707,7 +2862,7 @@ function moneyAxis(v, step){
 function drawChart(el, cfg){
   el._cfg = cfg;
   if(!el._ro && 'ResizeObserver' in window){
-    el._ro = new ResizeObserver(() => { if(el._cfg) renderChartNow(el); });
+    el._ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; if(!w || !h || w + 'x' + h === el._wh) return; if(el._cfg) renderChartNow(el); });
     el._ro.observe(el);
   }
   renderChartNow(el);
@@ -2717,6 +2872,7 @@ function renderChartNow(el){
   if(cfg.empty){ el.innerHTML = `<div class="chart-empty">${cfg.empty}</div>`; return; }
   const W = el.clientWidth, H = el.clientHeight;
   if(W < 60 || H < 60) return;
+  el._wh = W + 'x' + H;
   const ys = [];
   cfg.series.forEach(s => s.pts.forEach(p => { if(isFinite(p.y)) ys.push(p.y); }));
   if(cfg.hline && isFinite(cfg.hline.y)) ys.push(cfg.hline.y);
@@ -2837,22 +2993,25 @@ const PAGES = {
 };
 let currentPage = 'painel';
 const folha = document.getElementById('folha'), folhaBody = document.getElementById('folhaBody');
-let folhaTimer = 0;
+/* Cada painel abre como uma tela inteira, com a rolagem normal da página.
+   A tela inicial fica escondida enquanto isso (nada é desenhado por baixo), e a posição dela é guardada. */
+let scrollInicial = 0;
 function folhaAberta(){ return !folha.hidden; }
+function alturaTopoFolha(){ return document.querySelector('.folha-head').offsetHeight; }
 function abrirFolha(){
-  clearTimeout(folhaTimer);
-  if(!folha.hidden && folha.classList.contains('open')) return;
-  folha.hidden = false;
+  if(!folha.hidden) return;
+  scrollInicial = scrollY;
   document.documentElement.classList.add('folha-aberta');
-  requestAnimationFrame(() => requestAnimationFrame(() => folha.classList.add('open')));
+  folha.hidden = false;
+  folha.classList.add('open');
 }
 function fecharFolha(){
   if(folha.hidden) return;
   if(typeof fecharCalendario === 'function') fecharCalendario();
+  folha.hidden = true;
   folha.classList.remove('open');
   document.documentElement.classList.remove('folha-aberta');
-  const ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280;
-  folhaTimer = setTimeout(() => { folha.hidden = true; }, ms);
+  window.scrollTo(0, scrollInicial);
 }
 function showPage(p, opts){
   if(!PAGES[p]) p = 'painel';
@@ -2864,7 +3023,6 @@ function showPage(p, opts){
     const on = b.dataset.page === p && !b.dataset.alvo;
     b.classList.toggle('active', on);
   });
-  document.body.dataset.acc = p;
   if(p === 'painel'){
     fecharFolha();
     renderPage('painel');
@@ -2876,23 +3034,30 @@ function showPage(p, opts){
   document.getElementById('pageSub').textContent = PAGES[p].s;
   const ico = document.querySelector(`.acoes [data-page="${p}"]:not([data-alvo]) svg`);
   document.getElementById('pageIco').innerHTML = ico ? ico.outerHTML : '';
+  abrirFolha();
+  window.scrollTo(0, 0);
   if(p === 'entradas'){ bancaConsulta = null; syncEntradasInputs(); }
   renderPage(p);
-  abrirFolha();
   if(vinhaDaInicial && !(opts && opts.semHistorico)){ try{ history.pushState({ folha:p }, ''); }catch(e){} }
-  folhaBody.scrollTop = 0;
   requestAnimationFrame(() => {
     refreshSegs(); ajustarCampos(); ['simBig','gBig'].forEach(id => fitText(document.getElementById(id)));
     const alvo = opts && opts.alvo && document.getElementById(opts.alvo);
-    if(alvo) folhaBody.scrollTop = Math.max(0, alvo.getBoundingClientRect().top - folhaBody.getBoundingClientRect().top + folhaBody.scrollTop - 12);
+    if(alvo) window.scrollTo(0, Math.max(0, alvo.getBoundingClientRect().top + scrollY - alturaTopoFolha() - 12));
   });
 }
+/* fecha na hora; o histórico do navegador é acertado depois, sem esperar por ele */
+let ignorarPop = false;
+try{ history.scrollRestoration = 'manual'; }catch(e){}
 function voltarInicial(){
   if(currentPage === 'painel') return;
-  if(history.state && history.state.folha){ history.back(); return; }
+  const tinhaHistorico = history.state && history.state.folha;
   showPage('painel');
+  if(tinhaHistorico){ ignorarPop = true; history.back(); }
 }
-window.addEventListener('popstate', () => { if(currentPage !== 'painel') showPage('painel'); });
+window.addEventListener('popstate', () => {
+  if(ignorarPop){ ignorarPop = false; return; }
+  if(currentPage !== 'painel') showPage('painel');
+});
 document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page, { alvo: b.dataset.alvo })));
 document.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', voltarInicial));
 document.getElementById('folhaFechar').addEventListener('click', voltarInicial);
@@ -2901,7 +3066,6 @@ document.addEventListener('keydown', e => {
   if(document.querySelector('.cal-pop.open') || document.querySelector('.modal.open')) return;
   voltarInicial();
 }, true);
-folhaBody.addEventListener('scroll', () => { if(typeof cal !== 'undefined' && cal) posicionarCalendario(); }, { passive:true });
 
 /* olho: esconde os valores da tela inicial */
 const OLHO_KEY = 'bancapro_ocultar';
@@ -2920,7 +3084,7 @@ document.getElementById('btnOlho').addEventListener('click', () => {
 });
 function renderHello(){
   const nome = currentUser && (currentUser.displayName || '').trim().split(/\s+/)[0];
-  document.getElementById('helloNome').textContent = nome ? `Olá, ${nome}` : 'Olá';
+  document.getElementById('helloNome').innerHTML = nome ? `Olá, <span class="hello-nome">${nome.replace(/[<>&"]/g, '')}</span>` : 'Olá';
   const hoje = todayISO();
   document.getElementById('helloData').textContent = `${SEMANA_L[diaSemana(hoje)]}, ${Number(hoje.slice(8))} de ${MESES[Number(hoje.slice(5,7)) - 1].toLowerCase()}`;
 }
@@ -3042,13 +3206,22 @@ document.getElementById('entCiclo').addEventListener('click', e => {
   else cicloAcao(b.dataset.ciclo);
 });
 
+function removerRegistro(idx){
+  const removed = state.registros.splice(idx, 1)[0];
+  if(!removed) return;
+  save(); syncEntradasInputs(); renderAll();
+  toast(`Registro de ${formatDateBR(removed.data)} excluído.`, 'Desfazer', () => {
+    state.registros.push(removed);
+    state.registros.sort((a, b) => a.data.localeCompare(b.data));
+    save(); syncEntradasInputs(); renderAll();
+  });
+}
 function renderPainel(){
   const c = planContext();
   const { d, total, banca, diaAtual, metaDia } = c;
   renderHello();
 
   document.getElementById('heroValue').textContent = currency(banca);
-  fitText(document.getElementById('heroValue'));
   document.getElementById('heroChip').textContent = total ? (c.bateuFinal ? 'Plano concluído' : `Dia ${(diaAtual + 1).toLocaleString('pt-BR')} de ${total.toLocaleString('pt-BR')}`) : 'Sem meta definida';
   const growth = d.bancaInicial > 0 ? (banca / d.bancaInicial - 1) * 100 : 0;
   const delta = document.getElementById('heroDelta');
@@ -3076,15 +3249,19 @@ function renderPainel(){
 
   renderCiclo();
 
-  renderJornada(c);
-
-  renderPainelChart(c);
+  /* jornada e gráfico só são refeitos quando algo que eles mostram mudou */
+  const r = state.registros, u = r[r.length - 1];
+  const sig = [r.length, u && u.data, u && u.bancaFinal, c.total, d.dataInicial, d.bancaInicial, d.fator(c.total), todayISO()].join('|');
+  if(sig !== sigJornada){ sigJornada = sig; renderJornada(c); }
+  if(sig + chartZoom !== sigGrafico){ sigGrafico = sig + chartZoom; renderPainelChart(c); }
+  fitText(document.getElementById('heroValue'));
 }
+let sigJornada = '', sigGrafico = '';
 
 /* Minha jornada: a planilha dos registros, do primeiro dia ao último */
 const JC_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
 const JC_NAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 12h10"/></svg>';
-let jcQtd = -1, jcFim = false, jcLinhas = [], jcWin = null, jcPrim = -1, jcUlt = -1, jcTick = false;
+let jcQtd = -1, jcFim = false, jcLinhas = [], jcWin = null, jcPrim = -1, jcUlt = -1, jcTick = false, jcAltura = 0;
 const JC_ROW = 50;
 function linhaJornada(r, k){
   const tone = r.dv > 0.004 ? 'up' : r.dv < -0.004 ? 'down' : 'flat';
@@ -3095,12 +3272,13 @@ function linhaJornada(r, k){
     <span class="jc-data"><b>${r.iso.slice(8)}/${r.iso.slice(5,7)}</b><small>${weekday(r.iso)}</small></span>
     <span class="jc-banca"><b class="sens">${currency(r.banca)}</b><small>${r.meta ? 'meta ' + currency(r.meta) : '&nbsp;'}</small></span>
     <span class="jc-res ${tone}"><b>${r.dv >= 0 ? '+' : '−'}${currency(Math.abs(r.dv))}</b><small>${signed(r.dp, v => pct(v, 2))}</small></span>
-    <span class="jc-st">${st}</span></div>`;
+    <span class="jc-st">${st}</span>
+    <button type="button" class="jc-del" data-del="${k}" aria-label="Excluir o registro de ${formatDateBR(r.iso)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`;
 }
 /* só as linhas visíveis vão para a tela: a planilha fica leve com qualquer quantidade de dias */
 function jcJanela(forcar){
   if(!jcWin) return;
-  const l = document.getElementById('jcLista'), h = l.clientHeight || 480, n = jcLinhas.length;
+  const l = document.getElementById('jcLista'), h = jcAltura || 480, n = jcLinhas.length;
   const prim = Math.max(0, Math.floor(l.scrollTop / JC_ROW) - 6);
   const ult = Math.min(n, Math.ceil((l.scrollTop + h) / JC_ROW) + 6);
   if(!forcar && prim === jcPrim && ult === jcUlt) return;
@@ -3110,12 +3288,16 @@ function jcJanela(forcar){
   for(let k = prim; k < ult; k++) html += linhaJornada(jcLinhas[k], k);
   jcWin.innerHTML = html;
 }
+document.getElementById('jcLista').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if(!b) return;
+  removerRegistro(parseInt(b.dataset.del, 10));
+});
 document.getElementById('jcLista').addEventListener('scroll', () => {
   if(jcTick) return; jcTick = true;
   requestAnimationFrame(() => { jcTick = false; jcJanela(false); });
 }, { passive:true });
 /* a planilha abre mostrando o dia mais recente, mesmo quando é desenhada antes de aparecer */
-new ResizeObserver(() => { const l = document.getElementById('jcLista'); if(jcFim && l.clientHeight > 0){ l.scrollTop = l.scrollHeight; jcFim = false; } jcJanela(true); }).observe(document.getElementById('jcLista'));
+new ResizeObserver(ent => { const l = document.getElementById('jcLista'); const hh = ent[0] && ent[0].contentRect.height; if(hh) jcAltura = hh; if(jcFim && l.clientHeight > 0){ l.scrollTop = l.scrollHeight; jcFim = false; } jcJanela(true); }).observe(document.getElementById('jcLista'));
 function renderJornada(c){
   const { d, total } = c, regs = state.registros, n = regs.length;
   const rt = ritmo(c);
@@ -3668,7 +3850,7 @@ document.getElementById('gUsarMeta').addEventListener('click', () => {
   syncEntradasInputs();
   renderAll();
   toast(`Meta definida: ${plural(r.n, 'dia', 'dias')} até ganhar ${currency(g.alvo)} por dia.`);
-  folhaBody.scrollTo({ top:0, behavior:'smooth' });
+  window.scrollTo({ top:0, behavior:'smooth' });
 });
 
 /* ============ REGISTROS ============ */
@@ -3700,13 +3882,7 @@ function renderMetaDia(c){
   h += `<span class="bm-sub">Lucro de ${currency(lucro)} nesse dia${n > total ? `, depois do fim do plano (${plural(total, 'dia', 'dias')})` : ''}</span>` + ver;
   res.innerHTML = h;
 }
-function irParaDia(n){
-  const wrap = document.getElementById('tableWrap');
-  wrap.scrollTo({ top: Math.max(0, (n - 1) * rowH - wrap.clientHeight / 2 + rowH), behavior:'instant' });
-  janelaTabela(false);
-  const fb = document.getElementById('folhaBody'), r = wrap.getBoundingClientRect(), b = fb.getBoundingClientRect();
-  if(r.top < b.top || r.bottom > b.bottom) fb.scrollTop += r.top - b.top - 12;
-}
+function irParaDia(n){ rolarAteDia(n); }
 (function(){
   const hAlvo = document.getElementById('hAlvo');
   const guardar = (salvarJa) => {
@@ -3809,12 +3985,14 @@ function renderTabelaDias(c){
   vt = { c, first:-1, last:-1 };
   janelaTabela(true);
 }
+let rowMedido = false;
 function janelaTabela(force){
   if(!vt) return;
   const wrap = document.getElementById('tableWrap');
   const total = vt.c.total;
-  const visiveis = Math.ceil((wrap.clientHeight || 600) / rowH);
-  const first = Math.max(1, Math.floor(wrap.scrollTop / rowH) - 10);
+  const visiveis = Math.ceil(innerHeight / rowH);
+  const acima = Math.max(0, -(wrap.getBoundingClientRect().top + alturaCabecaTabela()));
+  const first = Math.max(1, Math.floor(acima / rowH) - 10);
   const last = Math.min(total, first + visiveis + 20);
   if(!force && first === vt.first && last === vt.last) return;
   vt.first = first; vt.last = last;
@@ -3823,18 +4001,29 @@ function janelaTabela(force){
   if(last < total) h += `<tr class="vspace"><td colspan="6" style="height:${(total - last) * rowH}px"></td></tr>`;
   const body = document.getElementById('regDiasLista');
   body.innerHTML = h;
-  if(force){
+  if(force && !rowMedido){
     const tr = body.querySelector('tr[data-dia]');
     const real = tr ? tr.getBoundingClientRect().height : 0;
-    if(real > 0 && Math.abs(real - rowH) > 0.5){ rowH = real; vt.first = -1; janelaTabela(true); }
+    if(real > 0){ rowMedido = true; if(Math.abs(real - rowH) > 0.5){ rowH = real; vt.first = -1; janelaTabela(true); } }
   }
 }
-document.getElementById('tableWrap').addEventListener('scroll', () => {
-  if(vtTicking) return;
+function alturaCabecaTabela(){ const th = document.querySelector('#tableWrap thead'); return th ? th.offsetHeight : 44; }
+/* posição, na página, do topo da linha do dia n */
+function topoDoDia(n){ const w = document.getElementById('tableWrap'); return w.getBoundingClientRect().top + scrollY + alturaCabecaTabela() + (n - 1) * rowH; }
+function rolarAteDia(n, centro){
+  const y = centro === false ? topoDoDia(n) - alturaTopoFolha() - alturaCabecaTabela() - 8 : topoDoDia(n) - innerHeight / 2 + rowH;
+  window.scrollTo({ top: Math.max(0, y), behavior:'instant' });
+  janelaTabela(false);
+}
+const aoRolarTabela = () => {
+  if(vtTicking || currentPage !== 'reg' || !vt) return;
   vtTicking = true;
   requestAnimationFrame(() => { vtTicking = false; janelaTabela(false); });
-}, { passive:true });
+};
+window.addEventListener('scroll', aoRolarTabela, { passive:true });
+window.addEventListener('resize', aoRolarTabela, { passive:true });
 
+let logTodos = false;
 function renderLogRegistros(c){
   const { d } = c;
 
@@ -3844,7 +4033,8 @@ function renderLogRegistros(c){
     log.innerHTML = '<div class="empty">Nenhuma atualização salva ainda. Informe o saldo no Painel para começar o histórico.</div>';
   } else {
     let lh = '';
-    for(let k = state.registros.length - 1; k >= 0; k--){
+    const limite = logTodos ? 0 : Math.max(0, state.registros.length - 30);
+    for(let k = state.registros.length - 1; k >= limite; k--){
       const reg = state.registros[k];
       const prev = k > 0 ? state.registros[k-1].bancaFinal : d.bancaInicial;
       const dv = reg.bancaFinal - prev;
@@ -3862,7 +4052,9 @@ function renderLogRegistros(c){
         <button class="del" data-idx="${k}" aria-label="Remover atualização de ${formatDateBR(reg.data)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
       </div>`;
     }
+    if(limite > 0) lh += `<button type="button" class="btn btn-ghost btn-sm log-mais" data-log-todos>Mostrar as ${limite.toLocaleString('pt-BR')} mais antigas</button>`;
     log.innerHTML = lh;
+    const mais = log.querySelector('[data-log-todos]'); if(mais) mais.addEventListener('click', () => { logTodos = true; renderLogRegistros(planContext()); });
     log.querySelectorAll('.del').forEach(btn => btn.addEventListener('click', () => {
       const idx = parseInt(btn.dataset.idx, 10);
       const removed = state.registros.splice(idx, 1)[0];
@@ -3876,16 +4068,13 @@ function renderLogRegistros(c){
   }
 }
 document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => {
-  const wrap = document.getElementById('tableWrap');
-  wrap.scrollTo({ top: b.dataset.jump === 'fim' ? wrap.scrollHeight : 0, behavior:'instant' });
+  if(!vt) return;
+  rolarAteDia(b.dataset.jump === 'fim' ? vt.c.total : 1, b.dataset.jump === 'fim');
 }));
 document.getElementById('btnIrHoje').addEventListener('click', () => {
   if(!vt) return;
-  const wrap = document.getElementById('tableWrap');
   const c = vt.c;
-  const n = c.bateuFinal ? c.total : Math.min(c.total, c.diaAtual + 1);
-  wrap.scrollTo({ top: Math.max(0, (n - 1) * rowH - wrap.clientHeight / 2 + rowH), behavior:'instant' });
-  janelaTabela(false);
+  rolarAteDia(c.bateuFinal ? c.total : Math.min(c.total, c.diaAtual + 1));
 });
 
 /* backup */
@@ -4062,7 +4251,7 @@ function pintarData(inp){
   else {
     const { y, m, d } = partes(v);
     dia.textContent = String(d).padStart(2, '0');
-    my.textContent = `${MESES_C[m - 1]} de ${y}`;
+    my.textContent = `${d} ${MESES_C[m - 1]} ${y}`;
     wd.textContent = SEMANA_L[diaSemana(v)];
     btn.setAttribute('aria-label', `${btn.dataset.label}: ${descData(v)}. Alterar`);
   }
@@ -4125,9 +4314,19 @@ function posicionarCalendario(){
   let left = r.left + r.width / 2 - w / 2;
   left = Math.max(12, Math.min(left, window.innerWidth - w - 12));
   let top = r.bottom + 10;
-  const nav = document.querySelector('.topbar');
+  /* o limite de cima é o topo que está à vista: o do painel aberto ou o da tela inicial */
+  const folhaVisivel = document.getElementById('folha') && !document.getElementById('folha').hidden;
+  const nav = folhaVisivel ? document.querySelector('.folha-head') : document.querySelector('.topbar');
   const limiteTopo = (nav ? nav.getBoundingClientRect().bottom : 0) + 10;
-  if(top + h > window.innerHeight - 12 && r.top - h - 10 >= limiteTopo) top = r.top - h - 10;
+  if(top + h > window.innerHeight - 12){
+    if(r.top - h - 10 >= limiteTopo) top = r.top - h - 10;
+    else if(!cal._rolou){
+      /* sem espaço em cima nem embaixo: desce a página o suficiente para o calendário caber abaixo do campo */
+      cal._rolou = true;
+      const falta = Math.min(top + h - (window.innerHeight - 12), r.top - limiteTopo);
+      if(falta > 0){ window.scrollBy(0, falta); return posicionarCalendario(); }
+    }
+  }
   calPop.style.left = (left + window.scrollX) + 'px';
   calPop.style.top = (top + window.scrollY) + 'px';
 }
@@ -4377,7 +4576,7 @@ function renderPage(p){
   else if(p === 'reg') renderRegistros();
   else if(p === 'entradas') renderEntradas();
 }
-function renderAll(){ renderPage('painel'); if(currentPage !== 'painel') renderPage(currentPage); }
+function renderAll(){ renderPage(currentPage); }
 function tickClock(){
   const now = new Date();
   document.getElementById('clockChip').textContent = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
@@ -4406,6 +4605,48 @@ if(localStorage.getItem(GATE_SEEN_KEY) === '1') showApp(); else showGate();
 if(localOwner) setTimeout(initFirebaseAuthListener, 0);
 else if('requestIdleCallback' in window) requestIdleCallback(() => initFirebaseAuthListener(), { timeout: 2000 });
 else setTimeout(initFirebaseAuthListener, 800);
+
+
+/* ============ APLICATIVO INSTALÁVEL ============ */
+(function(){
+  const noApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  document.documentElement.classList.toggle('modo-app', noApp());
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+  }
+  const btn = document.getElementById('btnInstalar');
+  if(!btn) return;
+  let pedido = null;
+  const ua = navigator.userAgent || '';
+  const iPhone = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  const mostrar = () => { btn.hidden = noApp(); };
+  mostrar();
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; mostrar(); });
+  addEventListener('appinstalled', () => { pedido = null; btn.hidden = true; toast('Aplicativo instalado. Abra pelo ícone Banca Pro na tela inicial.'); });
+  const passo = (n, t) => `<li><span class="ip-n">${n}</span><span>${t}</span></li>`;
+  const ICO_COMP = '<svg class="ip-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  btn.addEventListener('click', async () => {
+    if(pedido){
+      pedido.prompt();
+      try{ await pedido.userChoice; }catch(e){}
+      pedido = null; mostrar();
+      return;
+    }
+    let passos;
+    if(iPhone) passos = passo(1, 'Abra este site no <b>Safari</b>.') + passo(2, `Toque em <b>Compartilhar</b> ${ICO_COMP} na barra de baixo.`) + passo(3, 'Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.');
+    else if(android) passos = passo(1, 'Abra este site no <b>Chrome</b>.') + passo(2, 'Toque no menu <b>⋮</b> no canto de cima.') + passo(3, 'Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.');
+    else passos = passo(1, 'No <b>Chrome</b> ou no <b>Edge</b>, procure o ícone de instalar no fim da barra de endereço.') + passo(2, 'Clique em <b>Instalar</b>.') + passo(3, 'O Banca Pro abre em janela própria e ganha atalho no computador.');
+    openModal(`<div class="instalar-modal">
+      <img class="ip-icone" src="icons/icon-192.png" alt="" width="84" height="84">
+      <h3>Instalar o Banca Pro</h3>
+      <p class="ip-sub">Um toque no ícone e o app abre em tela cheia, sem barra do navegador. É o mesmo site, sempre atualizado.</p>
+      <ol class="ip-passos">${passos}</ol>
+      <p class="ip-nota">Entre com a mesma conta Google no app e no navegador para ver os mesmos dados nos dois.</p>
+      <button type="button" class="btn btn-primary" onclick="closeModal()">Entendi</button>
+    </div>`);
+  });
+})();
 
 </script>
 </body>
